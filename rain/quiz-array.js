@@ -44,7 +44,7 @@ export default [
     "abap_false",
     "lines( )",
     "DATA(lv_name)",
-    "'안녕'",
-    "'완료'",
-    "'확인 필요'",
+    "IS INITIAL",
+    "IS BOUND",
+    "sy-uname",
 ];

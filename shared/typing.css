@@ -37,12 +37,15 @@
 }
 
 .typing-panel--rain {
+    --frame-width: max(2px, 0.4cqw);
     top: 85.4701%;
     left: 27.1%;
     width: 26.5%;
     height: 7.1225%;
-    background: #fff;
-    outline: 0.4cqw solid #7e7d7c;
+    background: #302f2d;
+    box-shadow:
+        0 0 0 var(--frame-width) #252524,
+        inset 0 0 0 var(--frame-width) #7e7d7c;
 }
 
 .typing-panel input {
@@ -64,11 +67,18 @@
 }
 
 .typing-panel--rain input {
-    padding: 0 1cqw;
-    font: max(16px, 3cqw) / 1 RIDIBatang, serif;
+    padding: 0 max(8px, 1.2cqw);
+    color: #fff;
+    caret-color: #f6dc4c;
+    font: clamp(16px, 2.4cqw, 24px) / 1 Galmuri9, NeoDunggeunmo, monospace;
 }
 
-.typing-panel input:focus-visible {
+.typing-panel--rain input:focus-visible {
+    outline: max(1px, 0.2cqw) solid #f6dc4c;
+    outline-offset: calc(-1 * var(--frame-width));
+}
+
+.typing-panel--racing input:focus-visible {
     outline: 1px dotted #373737;
     outline-offset: -0.8cqw;
 }
