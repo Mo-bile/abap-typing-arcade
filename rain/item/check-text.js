@@ -1,67 +1,71 @@
-import QuizArray from "../quiz-array.js";
+import { commonPrefixLength, typingHint } from "../../shared/typing-hint.js";
 
-export default class CheckText{
-    constructor(){
-        this.x = 226;
-        this.y = 600;
+export default class CheckText {
+    constructor(typing, quizzes, arrangeScore) {
+        this.typing = typing;
+        this.quizzes = quizzes;
+        this.arrangeScore = arrangeScore;
+        this.preview = null;
 
-        this.answers = [];
-        this.arrangeScore = null;
-
-        this.isBarack = false;
+        this.typing.onInput = () => {
+            this.preview = null;
+            this.updateHint();
+        };
+        this.typing.onPreview = (value) => {
+            this.preview = value;
+            this.updateHint();
+        };
+        this.typing.onSubmit = () => this.checkAnswer();
+        this.typing.onModifierChange = () => this.updateHint();
+        this.updateHint();
     }
 
-    draw(ctx){
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(this.x+45, this.y, 265, 50);
-        
-        ctx.lineWidth = 8;
-        ctx.strokeStyle="#7e7d7c";
-        ctx.strokeRect(this.x+45, this.y, 265, 50);
-
-        ctx.fillStyle = "black";
-        ctx.font = "30px RIDIBatang";
-        let answer = this.answers.join("");
-        ctx.fillText(answer, this.x+55, this.y+35);
-    }
-
-    fillAndCheckText(e){
-        // 뒤로가기 키 활성화
-        if(e.key == "Backspace"){
-            this.answers.pop();
+    updateHint() {
+        if (!this.typing.composing) this.preview = null;
+        const value = this.preview ?? this.typing.value;
+        if (!this.quizzes.length) {
+            this.typing.showHint({ text: "문제가 내려오면 그대로 입력하고 Enter를 누르세요" });
             return;
         }
 
-        // 알파벳, 특수문자, 엔터 이외의 문자 입력방지
-        if(!(e.key.length==1 || e.key=="Enter")) // e.key가 문자열로 들어옴. 길이가 1보다 크면 문자 하나가 아니면 리턴해라로 수정하기, 엔터키도 입력되어야함 // 1이 넘으면 빈문자열로 바꾸기
+        const available = this.quizzes.map(({ text }) => text);
+        const matching = available.filter((text) => text.startsWith(value));
+        if (matching.includes(value)) {
+            this.typing.showHint(typingHint());
             return;
-
-        if(e.key != "Enter")
-            this.answers.push(e.key);
-        else {
-            this.checkAnswer();
-            this.answers = [];
         }
+        if (value && new Set(matching.map((text) => text[value.length])).size > 1) {
+            this.typing.showHint({ text: "입력이 일치하는 문제가 여러 개 있어요 · 원하는 문제를 계속 입력하세요" });
+            return;
+        }
+        if (matching.length) {
+            this.typing.showHint(typingHint(matching[0][value.length], undefined, this.typing.capsLock));
+            return;
+        }
+
+        let index = -1;
+        let hint;
+        for (const text of available) {
+            const prefixLength = commonPrefixLength(text, value);
+            if (prefixLength < index) continue;
+            const candidate = typingHint(text[prefixLength], value[prefixLength], this.typing.capsLock);
+            if (prefixLength > index ||
+                (candidate.tone === "case" && hint.tone !== "case") ||
+                (candidate.tone === "language" && hint.tone === "error")) {
+                index = prefixLength;
+                hint = candidate;
+            }
+        }
+
+        this.typing.showHint({ ...hint, text: "Backspace로 수정 · " + hint.text });
     }
 
-    checkAnswer(){
-        if(this.isBarack)
-            for(let quiz of QuizArray.quizzesB){
-                let answer = this.answers.join("");
-                if(answer === quiz["text"]){
-                    quiz.delete(quiz);
-                    this.arrangeScore(0);
-                    break;
-                }
-            }
-        else
-            for(let quiz of QuizArray.quizzes){
-                let answer = this.answers.join("");
-                if(answer === quiz["text"]){
-                    quiz.delete(quiz);
-                    this.arrangeScore(quiz.color);
-                    break;
-                }
-            }
+    checkAnswer() {
+        const quiz = this.quizzes.find(({ text }) => text === this.typing.value);
+        if (quiz) {
+            this.typing.setValue("");
+            quiz.delete(quiz);
+            this.arrangeScore(quiz.color);
+        }
     }
 }

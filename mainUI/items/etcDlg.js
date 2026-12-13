@@ -117,9 +117,10 @@ export default class EtcDlg {
       ctx.fillText("공룡 탈출", this.x/2+350, this.y + 70);
       ctx.font = "bold 20px Galmuri9";
 
-      let str = ["공룡으로부터 도망치자!","java문제에 맞게 따라 입력하기!",
-      "오타가 있으면 캐릭터가 안 움직여요!","가만히 있으면 공룡에게 잡혀요!",
-      "빠르고 정확하게 쳐서 게임승리하기!"];
+      let str = ["ABAP 코드를 입력해 공룡에게서 탈출하세요!",
+      "삼각형이 가리키는 글자를 입력하면 이동해요.",
+      "한/영 전환과 대소문자 안내를 확인하세요.",
+      "한 줄을 다 입력하면 Enter를 누르세요."];
 
       for(var i=0; i<str.length; i++) {
 
@@ -134,9 +135,10 @@ export default class EtcDlg {
       ctx.fillText("산성비", this.x/2+400, this.y + 70);
       ctx.font = "bold 20px Galmuri9";
 
-      let str = ["java산성비를 막자!","java산성비와 동일하게 입력하기!",
-      "오타가 있을 경우 java비를 막을 수 없어요!","죽어도 게임이 끝나지 않을 수도..?",
-      "믿거나~ 말거나~"];
+      let str = ["내려오는 ABAP 문제를 입력하고 Enter를 누르세요.",
+      "화면에 표시된 대소문자와 공백까지 맞춰야 해요.",
+      "한/영 전환과 대소문자 안내를 확인하세요.",
+      "모든 목숨을 잃으면 보너스 라운드가 시작돼요."];
 
       for(var i=0; i<str.length; i++) {
 

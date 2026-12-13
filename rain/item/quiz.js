@@ -28,11 +28,9 @@ export default class Quiz{
     update(speed){
         this.y += speed;
 
-        if(this.y > 700 && this.color != 2){ // 땅에 닿고, color가 red가 아닌 경우
+        if (this.y > 700) {
             this.delete(this);
-            console.log("목숨감소");
-            this.minusClientLife();
-            // return;
+            if (this.color !== 2) this.minusClientLife();
         }
     }
 

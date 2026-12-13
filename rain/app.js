@@ -14,12 +14,13 @@ let func = function(){
     gameCanvas.ongameOver = (score, e)=>{
         gameCanvas.dom.classList.add("d-none");
         gameCanvas.pause = true;
+        gameCanvas.typing.setActive(false);
+        gameCanvas.bgm.pause();
 
         // 본게임의 점수를 넘겨준다.
         barackCanvas.client.score = score;
         barackCanvas.dom.classList.remove("d-none");
         barackCanvas.pause = false;
-        barackCanvas.dom.focus();
         barackCanvas.run();
     };
 
@@ -29,6 +30,8 @@ let func = function(){
         if(id == 1){
             barackCanvas.dom.classList.add("d-none");
             barackCanvas.pause = true;
+            gameCanvas.typing.dispose();
+            barackCanvas.typing.dispose();
             
             gameCanvas.dom.classList.remove("d-none");
 
@@ -42,4 +45,4 @@ let func = function(){
 };
 
 // window가 load되면 func함수를 실행한다.
-window.addEventListener("load", func());
+window.addEventListener("load", func);

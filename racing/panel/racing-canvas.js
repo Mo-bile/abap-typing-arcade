@@ -1,5 +1,6 @@
-import Porblem from "./item/problem.js";
+import Problem from "./item/problem.js";
 import Dialogue from "./item/dialogue.js";
+import TypingInput from "../../shared/typing-input.js";
 //도킹
 import Dinosaur from "./item/dinosaur.js";
 import Boy from "./item/boy.js"
@@ -26,7 +27,12 @@ export default class RacingCanvas{
         this.boy = new Boy(155,480);
 
 //문제
-        this.problem = new Porblem(this.minute, this.timeresult);
+        this.typing = new TypingInput(this.dom, "racing");
+        this.problem = new Problem(this.typing);
+        this.typing.onKey = () => {
+            if (this.bgm.paused) this.bgm.play().catch(() => {});
+        };
+        this.typing.setActive(true);
 
         this.dlg = new Dialogue(this.minute, this.timeresult,this.problem.getScore,this.problem.tpsResult);
         
@@ -40,10 +46,6 @@ export default class RacingCanvas{
 
 //이벤트
         this.dom.onclick = this.clickHandler.bind(this);
-        this.dom.onkeydown = this.keyDownHandler.bind(this);
-        this.dom.onkeyup = this.keyUphandler.bind(this);
-
-        // console.log(this.dom.onkeydown);
 
 //시간관련
         //startTime
@@ -77,8 +79,6 @@ export default class RacingCanvas{
         if(this.boy.die){
 
             
-            this.problem.iswin(0);
-
             return;
             // 보이가 잡히면 게임 종료.
           }
@@ -110,8 +110,6 @@ export default class RacingCanvas{
         // ctx.font = "20px '굴림체'";
         //현재시간 출력
 
-        console.log(this.timeresult);
-
         this.ctx.fillText("경과시간 " + this.minute
          + "분 " + this.timeresult + "초", 10, 160);  
         
@@ -128,8 +126,6 @@ export default class RacingCanvas{
     }
 
     update(){
-
-        this.problem.update();
 
         //매번 인스턴스 다시 생성
         let ctime = new Date();
@@ -162,31 +158,21 @@ export default class RacingCanvas{
 
         //---------------------------------
       
-        let walk = 0;
-        // console.log(tmpScore);
-
-        if(this.tmpScore != this.problem.score ){
-            walk++;
-            this.tmpScore = this.problem.score;
+        if (!this.pause) {
+            const walk = this.problem.getScore - this.tmpScore;
+            this.tmpScore = this.problem.getScore;
+            this.boy.update(walk, 755 / this.problem.count);
+            Dinosaur.update();
         }
-
-        //755픽셀 거리 문제 카운트에 따라서
-        // console.log(this.problem.count);
-        let walkDistance = 755 / this.problem.count;
-        this.boy.update(walk, walkDistance);
-        Dinosaur.update();
 
     }
 
     //한문제 끝냈을 떄
     chapterEndHnadler(){
-        if(!this.dlg.show()){
-            this.dlg.show();
-            
-            //게임 일시정지
-            this.pause = true;
-        }
-
+        this.dlg.show();
+        this.pause = true;
+        this.typing.setActive(false);
+        this.bgm.pause();
     }
 
     //끝내고 메시지 떳을 때
@@ -211,16 +197,10 @@ export default class RacingCanvas{
             this.startTime = this.stime.getTime();
             this.minute = 0;
 
-            console.log(this.timeresult);
-
-            this.problem.getScore = 0;
-            this.problem.tpsResult = 0;
-
-            this.problem.input.splice(0);
-            this.problem.str = this.problem.input;
-            
-            
+            this.problem.startRound();
+            this.tmpScore = 0;
             this.pause = false;
+            this.typing.setActive(true);
             this.run();
         }
 
@@ -232,23 +212,13 @@ export default class RacingCanvas{
 
 
     clickHandler(e){
-        console.log(e.x , e.y);
-
         //멈춰있을 때만 작동되게끔 
-        if(this.pause)
-           this.dlg.notifyClick(e.x,e.y);
-
-        
-    }
-
-    keyDownHandler(e){
-        this.bgm.play();
-        // console.log(`eDOWN.key : ${e.key}, eDOWN.char: ${e.char}`);
-        this.problem.inputBox(e.key);
-    }
-
-    keyUphandler(e){
-        // console.log(`eUP.key : ${e.key}, eUP.char: ${e.char}`);
+        if (this.pause) {
+            const bounds = this.dom.getBoundingClientRect();
+            const x = (e.clientX - bounds.left) * this.dom.width / bounds.width;
+            const y = (e.clientY - bounds.top) * this.dom.height / bounds.height;
+            this.dlg.notifyClick(x, y);
+        }
     }
 
 

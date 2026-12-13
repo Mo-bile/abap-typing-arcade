@@ -6,6 +6,7 @@ import Client from "../item/client.js";
 import FinalDlg from "../item/finaldlg.js";
 import BarackCount from "../item/barack-count.js";
 import CountDownDlg from "../item/CountDownDlg.js";
+import TypingInput from "../../shared/typing-input.js";
 
 export default class BarackCanvas{
     constructor(){
@@ -16,20 +17,17 @@ export default class BarackCanvas{
         this.bg = new Background();
         
         // 퀴즈
-        this.quiz = new Quiz();
         this.quizzesB = [];
-        QuizArray.quizzesB = this.quizzesB;
         this.quizAppearDelay = 10;
-
-        // CheckText
-        this.checkText = new CheckText();
-        this.checkText.isBarack = true;
-        this.checkText.arrangeScore = this.arrangeScore.bind(this);
-        this.dom.onkeydown = this.keyDownHandler.bind(this);
 
         // Client
         this.client = new Client();
         this.client.isGameCanvas = false;
+
+        this.typing = new TypingInput(this.dom, "rain");
+        this.checkText = new CheckText(this.typing, this.quizzesB, this.arrangeScore.bind(this));
+        this.typing.onKey = () => this.client.keydownEvent();
+        this.typing.setActive(false);
 
         // FinalDlg
         this.dlg = new FinalDlg();
@@ -70,6 +68,7 @@ export default class BarackCanvas{
         }
         else{
             this.countDownDlg.isVisible = false;
+            if (this.countDownTimer === 0) this.typing.setActive(true);
 
             for(let quiz of this.quizzesB)
                 quiz.update2();
@@ -78,17 +77,16 @@ export default class BarackCanvas{
             if(this.quizAppearDelay == 0){
                 let maxW = this.dom.width - 400;
                 let x = Math.floor(Math.random() * (maxW - 0)) + 0;
-                let y = 0;
+                const y = 34;
                 let speed = Math.floor(Math.random() * (5 - 1)) + 1;
                 
-                let maxI = QuizArray.rawQuizArr.length-1;
-                let index = Math.floor(Math.random() * (maxI - 0)) + 0;
-                let text = QuizArray.rawQuizArr[index];
+                const text = QuizArray[Math.floor(Math.random() * QuizArray.length)];
 
                 let quiz = new Quiz(x, y, text, 0, speed); // color는 0만
                 quiz.delete = this.quizDeleteHandler.bind(this);
 
                 this.quizzesB.push(quiz);
+                this.checkText.updateHint();
                 this.quizAppearDelay = Math.floor(Math.random() * (10 - 1)) + 1;
             }
     
@@ -97,7 +95,7 @@ export default class BarackCanvas{
             this.barackCountDown++; // 발악타임은 일정 기간 동안만 유지함
             if(this.barackCountDown == 600){
                 this.dlg.show(this.client.score);
-                this.dom.onkeydown = null;
+                this.typing.setActive(false);
             }
 
             this.countDownDlg.update2(); // 발악 카운트다운
@@ -108,7 +106,6 @@ export default class BarackCanvas{
         this.bg.draw(this.ctx);
         for(let quiz of this.quizzesB)
             quiz.draw(this.ctx);
-        this.checkText.draw(this.ctx);
         this.client.draw(this.ctx);
         this.dlg.draw(this.ctx);
         this.countDownDlg.draw(this.ctx);
@@ -121,6 +118,7 @@ export default class BarackCanvas{
     quizDeleteHandler(quiz){
         let idx = this.quizzesB.indexOf(quiz);
         this.quizzesB.splice(idx, 1);
+        this.checkText.updateHint();
     }
 
     // 점수 관련 함수
@@ -131,12 +129,10 @@ export default class BarackCanvas{
     // --- 사용자 입력 event handlers --------------------
 
     clickHandler(e){
-        this.dlg.notifyClick(e.x, e.y);
-    }
-
-    keyDownHandler(e){
-        this.client.keydownEvent();
-        this.checkText.fillAndCheckText(e);
+        const bounds = this.dom.getBoundingClientRect();
+        const x = (e.clientX - bounds.left) * this.dom.width / bounds.width;
+        const y = (e.clientY - bounds.top) * this.dom.height / bounds.height;
+        this.dlg.notifyClick(x, y);
     }
 
     dlgClickHandler(id){

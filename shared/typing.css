@@ -1,0 +1,119 @@
+.typing-stage {
+    position: relative;
+    width: min(100%, 1000px);
+    container-type: inline-size;
+}
+
+.typing-stage canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.typing-stage canvas.d-none {
+    display: none;
+}
+
+.typing-panel {
+    position: absolute;
+    box-sizing: border-box;
+    z-index: 1;
+}
+
+.typing-panel--racing {
+    top: 47.0085%;
+    left: 13.2%;
+    width: 75%;
+    height: 12.8205%;
+    background: #fff5;
+}
+
+.typing-panel--racing::before {
+    content: "";
+    position: absolute;
+    inset: 0.5cqw;
+    border: 1px solid #000;
+    pointer-events: none;
+}
+
+.typing-panel--rain {
+    top: 85.4701%;
+    left: 27.1%;
+    width: 26.5%;
+    height: 7.1225%;
+    background: #fff;
+    outline: 0.4cqw solid #7e7d7c;
+}
+
+.typing-panel input {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #000;
+}
+
+.typing-panel--racing input {
+    padding: 0 1.5cqw 0 12.8cqw;
+    font: bold max(16px, 1.8cqw) / 1 "Courier New", monospace;
+}
+
+.typing-panel--rain input {
+    padding: 0 1cqw;
+    font: max(16px, 3cqw) / 1 RIDIBatang, serif;
+}
+
+.typing-panel input:focus-visible {
+    outline: 1px dotted #373737;
+    outline-offset: -0.8cqw;
+}
+
+.typing-hint {
+    position: absolute;
+    margin: 0;
+    pointer-events: none;
+}
+
+.typing-hint:empty {
+    display: none;
+}
+
+.typing-panel--racing .typing-hint {
+    right: 1.5cqw;
+    bottom: 1.1cqw;
+    left: 12.8cqw;
+    color: #232323;
+    font: bold clamp(11px, 1.6cqw, 16px) / 1.2 "굴림체", serif;
+}
+
+.typing-panel--racing .typing-hint[data-tone="language"] { color: #104b70; }
+.typing-panel--racing .typing-hint[data-tone="case"] { color: #704700; }
+.typing-panel--racing .typing-hint[data-tone="error"] { color: #8b2020; }
+
+.typing-panel--rain .typing-hint {
+    top: calc(100% + max(5px, 0.8cqw));
+    left: 0;
+    width: max-content;
+    max-width: 69cqw;
+    color: #fff;
+    font: clamp(11px, 1.5cqw, 15px) / 1.35 Galmuri9, NeoDunggeunmo, monospace;
+    -webkit-text-stroke: 3px #111a2a;
+    paint-order: stroke fill;
+    text-shadow: 1px 2px #111a2a;
+}
+
+.typing-panel--rain .typing-hint[data-tone="language"] { color: #bfe4ff; }
+.typing-panel--rain .typing-hint[data-tone="case"] { color: #fff090; }
+.typing-panel--rain .typing-hint[data-tone="error"] { color: #ffd4d0; }
+
+@container (max-width: 700px) {
+    .typing-panel--racing .typing-hint {
+        top: calc(100% + 4px);
+        bottom: auto;
+    }
+}

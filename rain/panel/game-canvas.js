@@ -3,35 +3,36 @@ import Quiz from "../item/quiz.js";
 import QuizArray from "../quiz-array.js";
 import CheckText from "../item/check-text.js";
 import Client from "../item/client.js";
+import TypingInput from "../../shared/typing-input.js";
 
 export default class GameCanvas{
     constructor(){
         this.dom = document.querySelector(".game-canvas");
-        this.dom.focus();
         this.ctx = this.dom.getContext("2d");
 
         // 배경
         this.bg = new Background();
         
         // 퀴즈
-        this.quiz = new Quiz();
-        this.quizzes = []; // 문제를 맞춘 경우 배열에서 삭제하기 위해 전역 배열 QuizArray.quiz를 사용
-        QuizArray.quizzes = this.quizzes;
+        this.quizzes = [];
         this.quizAppearDelay = 20; // 퀴즈가 화면에 생성되는 시간을 설정하기 위한 상태변수
         this.indexCount = 1; // quiz.js의 상태변수에 값을 전달하기 위해 필요한 변수
         this.speed = 0.5;
         
-        // CheckText
-        this.checkText = new CheckText();
-        this.checkText.arrangeScore = this.arrangeScore.bind(this);
-        this.dom.onkeydown = this.keyDownHandler.bind(this);
-    
         // Client
         this.client = new Client();
         this.client.minusClientLife = this.minusLife.bind(this);
 
         // 음악
         this.bgm = document.querySelector("#bgm");
+
+        this.typing = new TypingInput(this.dom, "rain");
+        this.checkText = new CheckText(this.typing, this.quizzes, this.arrangeScore.bind(this));
+        this.typing.onKey = () => {
+            this.client.keydownEvent();
+            if (this.bgm.paused) this.bgm.play().catch(() => {});
+        };
+        this.typing.setActive(true);
 
         // 게임 오버
         this.ongameOver = null;
@@ -42,7 +43,6 @@ export default class GameCanvas{
         if(this.pause)
             return;
 
-        this.playBgm();
         this.update();
         this.draw();
 
@@ -61,15 +61,12 @@ export default class GameCanvas{
             this.speed = 3;
 
         this.quizAppearDelay--; // 퀴즈가 출력되는 간격
-        if((this.quizAppearDelay == 0) 
-            && !(this.index == QuizArray.rawQuizArr.length)){
+        if(this.quizAppearDelay == 0){
             let maxW = this.dom.width - 400;
             let x = Math.floor(Math.random() * (maxW - 0)) + 0;
-            let y = 0;
+            const y = 34;
            
-            let maxI = QuizArray.rawQuizArr.length-1;
-            let index = Math.floor(Math.random() * (maxI - 0)) + 0;
-            let text = QuizArray.rawQuizArr[index];
+            const text = QuizArray[Math.floor(Math.random() * QuizArray.length)];
             let color = this.decideQuizColor(); // 상태변수값(색상)을 정하는 함수 실행
 
             let quiz = new Quiz(x, y, text, color);
@@ -77,6 +74,7 @@ export default class GameCanvas{
             quiz.minusClientLife = this.minusLife.bind(this);
             //산성비용 배열
             this.quizzes.push(quiz);
+            this.checkText.updateHint();
 
             this.quizAppearDelay = 80;
             this.indexCount++;
@@ -89,7 +87,6 @@ export default class GameCanvas{
         this.bg.draw(this.ctx);
         for(let quiz of this.quizzes)
             quiz.draw(this.ctx);
-        this.checkText.draw(this.ctx);
         this.client.draw(this.ctx);
     }
 
@@ -111,6 +108,7 @@ export default class GameCanvas{
     quizDeleteHandler(quiz){
         let idx = this.quizzes.indexOf(quiz);
         this.quizzes.splice(idx, 1);
+        this.checkText.updateHint();
     }
 
     // 생명을 깎는 함수
@@ -127,12 +125,4 @@ export default class GameCanvas{
         this.client.arrangeScore(color);
     }
 
-    keyDownHandler(e){
-        this.client.keydownEvent();
-        this.checkText.fillAndCheckText(e);
-    }
-
-    playBgm(){
-        this.bgm.play();
-    }
 }
