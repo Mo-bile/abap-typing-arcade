@@ -21,19 +21,15 @@
 }
 
 .typing-panel--racing {
+    --frame-width: max(2px, 0.3cqw);
     top: 47.0085%;
     left: 13.2%;
     width: 75%;
     height: 12.8205%;
-    background: #fff5;
-}
-
-.typing-panel--racing::before {
-    content: "";
-    position: absolute;
-    inset: 0.5cqw;
-    border: 1px solid #000;
-    pointer-events: none;
+    background: #edf7e4c2;
+    box-shadow:
+        0 0 0 var(--frame-width) #38513b,
+        inset 0 0 0 var(--frame-width) #86a77c;
 }
 
 .typing-panel--rain {
@@ -79,8 +75,8 @@
 }
 
 .typing-panel--racing input:focus-visible {
-    outline: 1px dotted #373737;
-    outline-offset: -0.8cqw;
+    outline: max(1px, 0.2cqw) solid #2e7047;
+    outline-offset: calc(-1 * var(--frame-width));
 }
 
 .typing-hint {
